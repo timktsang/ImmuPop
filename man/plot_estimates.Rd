@@ -60,8 +60,8 @@ df   <- generate_data(ImmuPop_raw_data, cut_age = c(0, 18, 100))
 data_t <- df[df$time == 2, ]
 result <- ImmuPop_est_timepoint(
   df             = data_t,
-  protect_c      = c(0.1, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0.1, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 100, seed = 42
@@ -72,8 +72,8 @@ plot_estimates(result)
 df_bl <- df[df$baseline == "yes", ]
 result_bl <- ImmuPop_est_baseline(
   df_baseline    = df_bl,
-  protect_c      = c(0.1, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0.1, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 50, seed = 42

@@ -68,8 +68,8 @@ contact_matrix <- matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE)
 
 # Protection curves: probability of protection at each titer level
 # (one value per titer level, from lowest to highest)
-protect_c <- c(0.1, 0.2, 0.3, 0.4, 0.5)  # children
-protect_a <- c(0.1, 0.2, 0.3, 0.4, 0.5)  # adults
+protect_c <- c(0, 0.2, 0.3, 0.4, 0.5)  # children
+protect_a <- c(0, 0.2, 0.3, 0.4, 0.5)  # adults
 ```
 
 ### Step 3: Estimate immunity at a single time point

@@ -51,7 +51,7 @@ contact_matrix <- matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE)
 #' @format A numeric vector of length k, each represent protection effect from k-th antibody titer level,
 #' for children.
 #' @export
-protect_c <- c(0.1, 0.2, 0.3, 0.4, 0.5)
+protect_c <- c(0, 0.2, 0.3, 0.4, 0.5)
 
 
 
@@ -63,4 +63,4 @@ protect_c <- c(0.1, 0.2, 0.3, 0.4, 0.5)
 #' @format A numeric vector of length k, each represent protection effect from k-th antibody titer level,
 #' for adult.
 #' @export
-protect_a <- c(0.1, 0.2, 0.3, 0.4, 0.5)
+protect_a <- c(0, 0.2, 0.3, 0.4, 0.5)

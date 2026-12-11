@@ -1,7 +1,7 @@
 Package: ImmuPop
 Type: Package
 Title: Estimating Population Immunity Using Individual Antibody Titers
-Version: 0.1.1
+Version: 0.1.2
 Authors@R:
     c(person(given = "Tim",
              family = "Tsang",

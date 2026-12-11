@@ -54,8 +54,8 @@ data_example <- generate_data(ImmuPop_raw_data, cut_age = c(0, 18, 50, 100))
 
 age_prop       <- c(0.2, 0.4, 0.4)
 contact_matrix <- matrix(c(22, 16, 15, 24, 28, 30, 18, 32, 35), nrow = 3, byrow = TRUE)
-protect_c      <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
-protect_a      <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
+protect_c      <- c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
+protect_a      <- c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
 
 data_t <- data_example[data_example$time == 15, ]
 result <- ImmuPop_est_timepoint(

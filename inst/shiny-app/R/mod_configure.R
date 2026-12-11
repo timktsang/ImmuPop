@@ -187,7 +187,7 @@ configure_server <- function(id, rv, parent_session) {
       # Standard HAI labels
       titer_labels <- c("<10", "10", "20", "40", "80", "160", "320", ">=640")
       # Default: matching README example (9 levels from bundled data)
-      readme_defaults <- c(0.1, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
+      readme_defaults <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
       defaults <- if (n_levels <= length(readme_defaults)) {
         readme_defaults[seq_len(n_levels)]
       } else {

@@ -1,3 +1,20 @@
+# ImmuPop 0.1.2
+
+## Documentation
+
+* Example protection curves (`protect_c`, `protect_a`) now assign zero
+  protection to the lowest titer level (raw titer 5, i.e. HAI < 1:10). The
+  previous examples used 0.1, implying protection among individuals with
+  undetectable antibody. Updated in README, vignette, function examples,
+  exported default objects, and Shiny app defaults; README results and
+  figures regenerated accordingly.
+
+## Shiny app
+
+* The Shiny app is now self-contained for shinyapps.io deployment: it
+  sources a bundled copy of the package functions instead of
+  `library(ImmuPop)`.
+
 # ImmuPop 0.1.1
 
 ## New features

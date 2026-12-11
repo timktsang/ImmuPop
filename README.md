@@ -75,8 +75,8 @@ These parameters describe the **target population**, not your sample:
 age_prop       <- c(0.2, 0.4, 0.4)
 contact_matrix <- matrix(c(22, 16, 15, 24, 28, 30, 18, 32, 35),
                          nrow = 3, byrow = TRUE)
-protect_c      <- c(0.1, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
-protect_a      <- c(0.1, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
+protect_c      <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
+protect_a      <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
 ```
 
 ### Step 4: Estimate immunity
@@ -89,8 +89,8 @@ result <- ImmuPop_est_timepoint(df, protect_c, protect_a,
                             sim_num = 1000, seed = 42)
 result
 #>   estimator      value     CI_lwr     CI_upr
-#> 1 pop_immun  0.4572028  0.4369597  0.4750102
-#> 2     RR_R0  0.4585540  0.4413853  0.4752686
+#> 1 pop_immun  0.4463608  0.4246082  0.4655304
+#> 2     RR_R0  0.4474194  0.4285210  0.4656814
 #> 3       GMT 64.1036654 55.9251447 73.8310285
 #> 4    prop_5  0.8906180  0.8633645  0.9139589
 ```
