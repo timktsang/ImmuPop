@@ -1,9 +1,15 @@
 library(shiny)
 library(DT)
-library(ImmuPop)
+library(dplyr)
+library(MCMCpack)
 
-# Source modules
+# Source ImmuPop package functions (self-contained for shinyapps.io deployment)
 app_dir <- getwd()
+for (f in list.files(file.path(app_dir, "ImmuPop_R"), pattern = "\\.R$", full.names = TRUE)) {
+  source(f, local = TRUE)
+}
+
+# Source Shiny modules
 for (f in list.files(file.path(app_dir, "R"), pattern = "\\.R$", full.names = TRUE)) {
   source(f, local = TRUE)
 }

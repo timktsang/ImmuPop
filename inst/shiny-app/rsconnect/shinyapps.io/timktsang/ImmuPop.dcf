@@ -1,0 +1,10 @@
+name: ImmuPop
+title:
+username: timktsang
+account: timktsang
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16978558
+bundleId:
+url: https://timktsang.shinyapps.io/ImmuPop/
+version: 1

@@ -4,7 +4,8 @@
 \alias{plot_estimates}
 \title{Plot immunity estimates}
 \usage{
-plot_estimates(result, file = NULL, width = 10, height = NULL, cex = 0.85, col = NULL, ...)
+plot_estimates(result, file = NULL, width = 10,
+  height = NULL, cex = 0.85, col = NULL, ...)
 }
 \arguments{
 \item{result}{Data frame returned by \code{\link{ImmuPop_est_timepoint}},

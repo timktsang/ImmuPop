@@ -9,3 +9,4 @@
 ^codecov\.yml$
 Rplots\.pdf$
 ^CITATION\.cff$
+^inst/shiny-app/rsconnect$

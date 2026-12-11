@@ -6,3 +6,4 @@ docs
 Rplots.pdf
 ImmuPop.Rcheck/
 *.tar.gz
+.DS_Store
