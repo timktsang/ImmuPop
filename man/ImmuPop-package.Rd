@@ -21,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Tim Tsang \email{timkltsang@gmail.com}
   \item Weijia Xiong \email{wjxiong@connect.hku.hk}
 }
 

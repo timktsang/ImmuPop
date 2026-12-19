@@ -5,14 +5,14 @@
 \alias{ImmuPop_raw_data}
 \title{Example Data for Baseline Immunity}
 \format{
-A data frame with columns:
+A data frame with 600 rows and 6 columns:
 \describe{
-  \item{uid}{Numeric, subject id.}
-  \item{time}{Numeric, representing the time point.}
-  \item{epi}{Character, epidemics}
+  \item{uid}{Integer, subject id.}
+  \item{time}{Integer, representing the time point.}
+  \item{epi}{Integer, epidemic number (1 or 2).}
   \item{baseline}{Character, indicating baseline status ("yes" or "no").}
-  \item{raw_titer}{Numeric, raw titer values for the immunity estimation.}
-  \item{age}{Numeric, age of subject.}
+  \item{raw_titer}{Integer, raw titer values for the immunity estimation.}
+  \item{age}{Integer, age of subject in years.}
 }
 }
 \usage{

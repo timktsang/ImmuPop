@@ -94,6 +94,31 @@ upload_server <- function(id, rv, parent_session) {
       }
     })
 
+    # Canonicalise header case once, so that detection (which is
+    # case-insensitive) and the downstream code (which uses df$age,
+    # df$raw_titer) can never disagree. Without this, a header of "Age" passes
+    # detection, the mapping UI stays hidden, and generate_data() then fails
+    # with "object 'age' not found" and no way for the user to fix it.
+    shiny::observe({
+      df <- rv$raw_data
+      req(df)
+      known <- c("age", "raw_titer", "time", "epi", "baseline", "uid")
+      hit <- match(tolower(names(df)), known)
+      idx <- which(!is.na(hit))
+      idx <- idx[names(df)[idx] != known[hit[idx]]]
+      # Never rename onto a name the frame already has: a CSV with both "Age"
+      # and "age" would end up with two "age" columns, and dplyr::mutate()
+      # inside generate_data() refuses duplicate names.
+      idx <- idx[!(known[hit[idx]] %in% names(df))]
+      # ...and never rename two variants onto the SAME name: a header of
+      # "Age,AGE" would otherwise produce two "age" columns.
+      idx <- idx[!duplicated(hit[idx])]
+      if (length(idx) > 0) {
+        names(df)[idx] <- known[hit[idx]]
+        rv$raw_data <- df   # settles after one pass: names are canonical now
+      }
+    })
+
     # Detect columns
     col_info <- shiny::reactive({
       req(rv$raw_data)

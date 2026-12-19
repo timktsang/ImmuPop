@@ -21,6 +21,8 @@
 #'     GMT is shown in a separate section with its own x-axis.
 #'   \item \strong{Timeseries} (\code{time} column with many levels):
 #'     multi-panel line plot with shaded 95\% CI ribbon, one panel per estimator.
+#'     Gaps between survey rounds are automatically detected and drawn as
+#'     separate segments.
 #' }
 #'
 #' @param result Data frame returned by \code{\link{ImmuPop_est_timepoint}},
@@ -50,8 +52,8 @@
 #' data_t <- df[df$time == 2, ]
 #' result <- ImmuPop_est_timepoint(
 #'   df             = data_t,
-#'   protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-#'   protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+#'   protect_c      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+#'   protect_a      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
 #'   age_prop       = c(0.2, 0.8),
 #'   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
 #'   sim_num        = 100, seed = 42
@@ -62,8 +64,8 @@
 #' df_bl <- df[df$baseline == "yes", ]
 #' result_bl <- ImmuPop_est_baseline(
 #'   df_baseline    = df_bl,
-#'   protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-#'   protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+#'   protect_c      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+#'   protect_a      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
 #'   age_prop       = c(0.2, 0.8),
 #'   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
 #'   sim_num        = 50, seed = 42
@@ -469,6 +471,20 @@ plot_titer_dist <- function(df, main = "Titer distribution", col = NULL, ...) {
     stop("'df' must have columns: raw_titer, agegp1. ",
          "Use the output of generate_data().", call. = FALSE)
 
+  # Rows whose age is outside cut_age have agegp1 = NA. sort(unique()) drops NA,
+  # but `df$agegp1 == <group>` then evaluates to NA for those rows and base R
+  # indexing appends an NA value to EVERY group, inflating n and turning each
+  # group's summary statistics into NA. Drop them, and say so.
+  n_na_agegp <- sum(is.na(df$agegp1))
+  if (n_na_agegp > 0) {
+    warning(sprintf(paste0("%d row(s) have an 'age' outside the range of 'cut_age' ",
+                           "(agegp1 = NA) and were excluded from the plot."),
+                    n_na_agegp), call. = FALSE)
+    df <- df[!is.na(df$agegp1), , drop = FALSE]
+  }
+  if (nrow(df) == 0)
+    stop("'df' has no rows with a non-missing age group to plot.", call. = FALSE)
+
   age_groups <- sort(unique(df$agegp1))
   n_groups   <- length(age_groups)
 
@@ -565,6 +581,20 @@ plot_titer_jitter <- function(df, main = "",
   if (!all(c("raw_titer", "agegp1") %in% names(df)))
     stop("'df' must have columns: raw_titer, agegp1. ",
          "Use the output of generate_data().", call. = FALSE)
+
+  # Rows whose age is outside cut_age have agegp1 = NA. sort(unique()) drops NA,
+  # but `df$agegp1 == <group>` then evaluates to NA for those rows and base R
+  # indexing appends an NA value to EVERY group, inflating n and turning each
+  # group's summary statistics into NA. Drop them, and say so.
+  n_na_agegp <- sum(is.na(df$agegp1))
+  if (n_na_agegp > 0) {
+    warning(sprintf(paste0("%d row(s) have an 'age' outside the range of 'cut_age' ",
+                           "(agegp1 = NA) and were excluded from the plot."),
+                    n_na_agegp), call. = FALSE)
+    df <- df[!is.na(df$agegp1), , drop = FALSE]
+  }
+  if (nrow(df) == 0)
+    stop("'df' has no rows with a non-missing age group to plot.", call. = FALSE)
 
   if (!is.null(seed)) set.seed(seed)
 

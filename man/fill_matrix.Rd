@@ -7,7 +7,9 @@
 fill_matrix(original_matrix, n_row, n_col)
 }
 \arguments{
-\item{original_matrix}{A matrix whose values are transferred to the new matrix.}
+\item{original_matrix}{A matrix whose values are transferred to the new matrix.
+Its column names must be titer levels (\code{"1"}, \code{"2"}, ...) that all
+exist in the new matrix; an unmatched name is an error, never a silent drop.}
 
 \item{n_row}{An integer specifying the number of rows in the new matrix.}
 
@@ -19,4 +21,6 @@ A matrix with values from the original matrix placed in matching columns.
 \description{
 This function creates a new matrix of zeros with specified number of rows and columns,
 then fills it with values from the original matrix based on matching column names.
+Columns are matched strictly by name, so a titer level that is absent from the
+original matrix stays zero and every present level lands in its own column.
 }

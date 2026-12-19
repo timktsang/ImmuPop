@@ -3,24 +3,16 @@
 #' A data frame that contains example data for baseline immunity estimation.
 #' It includes information about time points, baseline status, age groups, and raw titers.
 #'
-#' @format A data frame with columns:
+#' @format A data frame with 600 rows and 6 columns:
 #' \describe{
-#'   \item{uid}{Numeric, subject id.}
-#'   \item{time}{Numeric, representing the time point.}
-#'   \item{epi}{Character, epidemics}
+#'   \item{uid}{Integer, subject id.}
+#'   \item{time}{Integer, representing the time point.}
+#'   \item{epi}{Integer, epidemic number (1 or 2).}
 #'   \item{baseline}{Character, indicating baseline status ("yes" or "no").}
-#'   \item{raw_titer}{Numeric, raw titer values for the immunity estimation.}
-#'   \item{age}{Numeric, age of subject.}
+#'   \item{raw_titer}{Integer, raw titer values for the immunity estimation.}
+#'   \item{age}{Integer, age of subject in years.}
 #' }
-#' @export
-ImmuPop_raw_data <- data.frame(
-  uid = c(1001, 1001, 1002, 1002, 1003, 1003, 1004, 1004, 1005, 1005, 1006, 1006),
-  time = c(1, 15, 1, 15, 1, 15, 801, 815, 801, 815, 801, 815),
-  epi = factor(c(1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2)),
-  baseline = c("yes", "no", "yes", "no", "yes", "no", "yes", "no", "yes", "no", "yes", "no"),
-  raw_titer = c(5, 40, 10, 160, 10, 20, 5, 80, 10, 160, 20, 80),
-  age = c(10, 10, 25, 25, 55, 55, 14, 14, 40, 40, 64, 64)
-)
+"ImmuPop_raw_data"
 
 
 #' Age Proportions in the Population
@@ -29,6 +21,8 @@ ImmuPop_raw_data <- data.frame(
 #' This is used for calculating immunity estimates for children and adults.
 #'
 #' @format A numeric vector of length p, representing the age group proportions.
+#' @docType data
+#' @keywords datasets
 #' @export
 age_prop <- c(0.2, 0.8)
 
@@ -38,6 +32,8 @@ age_prop <- c(0.2, 0.8)
 #' This matrix is used to estimate population immunity and disease transmission dynamics.
 #'
 #' @format A numeric matrix with dimensions [p x p] where rows and columns represent age groups.
+#' @docType data
+#' @keywords datasets
 #' @export
 contact_matrix <- matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE)
 
@@ -50,8 +46,10 @@ contact_matrix <- matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE)
 #'
 #' @format A numeric vector of length k, each represent protection effect from k-th antibody titer level,
 #' for children.
+#' @docType data
+#' @keywords datasets
 #' @export
-protect_c <- c(0, 0.2, 0.3, 0.4, 0.5)
+protect_c <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
 
 
 
@@ -62,5 +60,7 @@ protect_c <- c(0, 0.2, 0.3, 0.4, 0.5)
 #'
 #' @format A numeric vector of length k, each represent protection effect from k-th antibody titer level,
 #' for adult.
+#' @docType data
+#' @keywords datasets
 #' @export
-protect_a <- c(0, 0.2, 0.3, 0.4, 0.5)
+protect_a <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)

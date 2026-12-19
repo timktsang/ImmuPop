@@ -68,11 +68,17 @@ contact_matrix <- matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE)
 
 # Protection curves: probability of protection at each titer level
 # (one value per titer level, from lowest to highest)
-protect_c <- c(0, 0.2, 0.3, 0.4, 0.5)  # children
-protect_a <- c(0, 0.2, 0.3, 0.4, 0.5)  # adults
+protect_c <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)  # children (one value per titer level, 1..9)
+protect_a <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)  # adults
 ```
 
 ### Step 3: Estimate immunity at a single time point
+
+`ImmuPop_raw_data` is a small illustrative fixture: each time point holds only
+a handful of subjects, and some age groups hold just one. The bootstrap has
+little or nothing to vary in such a group, so the intervals below are narrower
+than any real study would produce. A real analysis needs many subjects per age
+group per time point.
 
 ```{r timepoint}
 # Subset to one time point
@@ -164,9 +170,13 @@ plot_titer_jitter(df[df$time == 2, ], main = "Time 2", seed = 1)
 
 ## Saving plots to PDF
 
-All plot functions accept a `file` argument for direct PDF export:
+`plot_estimates()` accepts a `file` argument for direct PDF export. The other
+plot functions draw to the current device, so wrap them in `pdf()`/`dev.off()`:
 
 ```{r pdf-export, eval=FALSE}
 plot_estimates(result, file = "forest_plot.pdf")
-plot_titer_jitter(df[df$time == 1, ], file = "jitter.pdf")
+
+pdf("jitter.pdf", width = 8, height = 6)
+plot_titer_jitter(df[df$time == 1, ])
+dev.off()
 ```

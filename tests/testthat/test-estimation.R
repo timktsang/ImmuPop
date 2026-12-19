@@ -1,7 +1,10 @@
 ## Helper: shared test parameters ------------------------------------------------
+## The shipped data reaches titer level 9 (raw_titer 1280), so the protection
+## vectors must define all 9 levels. With only 5 values the top levels used to
+## be dropped silently; they are now rejected by validate_estimation_inputs().
 .test_params <- list(
-  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9),
+  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 50,

@@ -79,9 +79,14 @@ configure_server <- function(id, rv, parent_session) {
 
       tryCatch({
         rv$processed_data <- generate_data(rv$raw_data, cut_age = ca)
-        age_groups <- sort(unique(rv$processed_data$agegp1))
+        # Use ALL levels from cut_age, not just the observed ones. The estimator
+        # maps age groups to age_prop / contact_matrix / the children-adult split
+        # by position and refuses an empty group, so rendering inputs for only
+        # the observed groups would silently build a shorter age_prop than the
+        # data implies and fail at Run Analysis.
+        age_groups <- levels(rv$processed_data$agegp1)
         rv$n_age_groups <- length(age_groups)
-        rv$age_labels   <- as.character(age_groups)
+        rv$age_labels   <- age_groups
       }, error = function(e) {
         shiny::showNotification(paste("Error processing data:", e$message),
                                 type = "error")
@@ -93,7 +98,17 @@ configure_server <- function(id, rv, parent_session) {
       req(rv$processed_data, rv$age_labels)
       df <- rv$processed_data
       counts <- table(df$agegp1)
-      labels <- paste0(names(counts), " \u2014 ", as.integer(counts), " subjects")
+      labels <- paste0(names(counts), " \u2014 ", as.integer(counts), " subjects",
+                       ifelse(as.integer(counts) == 0,
+                              " (empty: analysis will be refused, widen or merge this group)",
+                              ifelse(as.integer(counts) == 1,
+                                     " (only 1 subject: bootstrap CI is unreliable)", "")))
+      n_out <- sum(is.na(df$agegp1))
+      if (n_out > 0)
+        labels <- c(labels, paste0(n_out, " subject(s) fall OUTSIDE these breakpoints ",
+                                   "(Single Time Point and Baseline will refuse to run; ",
+                                   "Time Series excludes them with a warning. Widen the ",
+                                   "first or last breakpoint to keep them)"))
       shiny::tagList(
         shiny::tags$strong("Resulting age groups:"),
         shiny::tags$ul(
@@ -125,10 +140,10 @@ configure_server <- function(id, rv, parent_session) {
         if (is.null(v) || is.na(v)) 0 else v
       }, numeric(1))
       s <- sum(vals)
-      cls <- if (abs(s - 1) < 0.02) "text-success" else "text-danger"
+      cls <- if (abs(s - 1) <= 0.01) "text-success" else "text-danger"
       shiny::tags$p(class = cls,
         shiny::tags$strong(paste0("Sum: ", round(s, 3))),
-        if (abs(s - 1) >= 0.02) " (must be ~1.0)"
+        if (abs(s - 1) > 0.01) " (must be ~1.0)"
       )
     })
 
@@ -175,27 +190,34 @@ configure_server <- function(id, rv, parent_session) {
     # Number of titer levels display
     output$n_levels_display <- shiny::renderUI({
       req(rv$processed_data)
-      n_levels <- length(unique(rv$processed_data$titer_level))
-      shiny::tags$p(paste0("Detected ", n_levels, " titer levels in your data."))
+      n_levels <- .n_titer_levels(rv$processed_data)
+      req(n_levels >= 1)
+      observed <- length(unique(rv$processed_data$titer_level))
+      msg <- paste0("Protection values are needed for titer levels 1 to ", n_levels,
+                    " (level ", n_levels, " = titer 1:", 5 * 2^(n_levels - 1), ").")
+      if (observed < n_levels) {
+        msg <- paste0(msg, " Your data only contains ", observed,
+                      " distinct levels; the missing ones are treated as zero counts.")
+      }
+      shiny::tags$p(msg)
     })
 
     # Dynamic protection vector inputs
     output$protect_inputs <- shiny::renderUI({
       req(rv$processed_data)
-      levels <- sort(unique(rv$processed_data$titer_level))
-      n_levels <- length(levels)
-      # Standard HAI labels
-      titer_labels <- c("<10", "10", "20", "40", "80", "160", "320", ">=640")
+      # The number of inputs is the HIGHEST titer level, not the count of
+      # distinct observed levels: protect_c[i] applies to level i, so a gap in
+      # the data (e.g. no titer of 40) must not shorten the vector, or the
+      # top levels lose their protection value and get dropped silently.
+      n_levels <- .n_titer_levels(rv$processed_data)
+      req(n_levels >= 1)
+      titer_labels <- .titer_labels(n_levels)
       # Default: matching README example (9 levels from bundled data)
       readme_defaults <- c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75)
       defaults <- if (n_levels <= length(readme_defaults)) {
         readme_defaults[seq_len(n_levels)]
       } else {
         c(readme_defaults, seq(0.8, 0.95, length.out = n_levels - length(readme_defaults)))
-      }
-      if (n_levels > length(titer_labels)) {
-        titer_labels <- c(titer_labels,
-                          paste0("Level ", (length(titer_labels) + 1):n_levels))
       }
 
       header <- shiny::fluidRow(
@@ -205,9 +227,8 @@ configure_server <- function(id, rv, parent_session) {
       )
 
       rows <- lapply(seq_len(n_levels), function(i) {
-        lbl <- if (i <= length(titer_labels)) titer_labels[i] else paste("Level", i)
         shiny::fluidRow(
-          shiny::column(3, paste0("Titer ", lbl)),
+          shiny::column(3, paste0("Titer ", titer_labels[i])),
           shiny::column(4,
             shiny::numericInput(ns(paste0("protect_c_", i)), label = NULL,
                                 value = round(defaults[i], 2),
@@ -254,7 +275,10 @@ configure_server <- function(id, rv, parent_session) {
           }
         }
 
-        n_levels <- length(unique(rv$processed_data$titer_level))
+        n_levels <- .n_titer_levels(rv$processed_data)
+        # Same guard as the UI outputs: a all-sub-5 raw_titer gives n_levels <= 0,
+        # and seq_len() below would abort outside the caller's tryCatch().
+        if (is.null(n_levels) || n_levels < 1) return(NULL)
         protect_c <- vapply(seq_len(n_levels), function(i) {
           v <- input[[paste0("protect_c_", i)]]
           if (is.null(v) || is.na(v)) 0 else v

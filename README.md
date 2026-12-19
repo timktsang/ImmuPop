@@ -69,7 +69,7 @@ These parameters describe the **target population**, not your sample:
 
 - **`age_prop`** — Fraction of the total population in each age group (from census data; must sum to 1).
 - **`contact_matrix`** — Average daily contacts between age groups (from social contact surveys such as [POLYMOD](https://doi.org/10.1371/journal.pmed.0050074) or the [socialmixr](https://cran.r-project.org/package=socialmixr) R package). Row *i*, column *j* = contacts a person in group *i* has with people in group *j*.
-- **`protect_c`, `protect_a`** — Probability of protection at each antibody titer level, for the first age group (children) and remaining groups (adults), respectively. Values should increase from low to high titer. The number of values must match the number of distinct titer levels in your data.
+- **`protect_c`, `protect_a`** — Probability of protection at each antibody titer level, for the children's age group(s) and the remaining groups (adults), respectively. By default the first age group is treated as children; use `child_groups` if your `cut_age` splits children across more than one group (e.g. `child_groups = 1:2` for `cut_age = c(0, 5, 18, 65, 100)`). Values should increase from low to high titer. There must be one value per titer level, running from level 1 (raw titer 5, HAI < 1:10) up to the highest level present in your data - not one per *distinct* level observed. A level absent from your data still needs its value, because `protect_c[i]` applies to level `i`.
 
 ```r
 age_prop       <- c(0.2, 0.4, 0.4)
@@ -89,8 +89,8 @@ result <- ImmuPop_est_timepoint(df, protect_c, protect_a,
                             sim_num = 1000, seed = 42)
 result
 #>   estimator      value     CI_lwr     CI_upr
-#> 1 pop_immun  0.4463608  0.4246082  0.4655304
-#> 2     RR_R0  0.4474194  0.4285210  0.4656814
+#> 1 pop_immun  0.4477571  0.4278649  0.4660235
+#> 2     RR_R0  0.4481055  0.4278278  0.4665280
 #> 3       GMT 64.1036654 55.9251447 73.8310285
 #> 4    prop_5  0.8906180  0.8633645  0.9139589
 ```
@@ -197,10 +197,10 @@ These describe the **target population** (not your study sample) and must be obt
 |-----------|-------------|--------|
 | `age_prop` | Population proportion in each age group (must sum to 1) | Census / demographic data |
 | `contact_matrix` | Square matrix of average daily contacts between age groups | Social contact surveys (e.g. [POLYMOD](https://doi.org/10.1371/journal.pmed.0050074), [socialmixr](https://cran.r-project.org/package=socialmixr)) |
-| `protect_c` | Protection probability at each titer level for the first age group (children) | Literature / dose-response curves |
+| `protect_c` | Protection probability at each titer level for the children's age group(s), group 1 by default (see `child_groups`) | Literature / dose-response curves |
 | `protect_a` | Protection probability at each titer level for remaining age groups (adults) | Literature / dose-response curves |
 
-The number of values in `protect_c` and `protect_a` must match the number of distinct titer levels in your data (determined by the HAI doubling dilution scale).
+`protect_c` and `protect_a` must have one value per titer level, from level 1 up to `max(titer_level)` in your data, where `titer_level = log2(raw_titer / 5) + 1` on the HAI doubling dilution scale. If an intermediate level happens to be absent from your sample it still needs a value: level `i` is scored with `protect_c[i]`, so a shorter vector would drop the highest titer groups.
 
 ## Citation
 

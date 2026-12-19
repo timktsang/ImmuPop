@@ -11,9 +11,10 @@ generate_data(ImmuPop_raw_data, cut_age)
 - `age`: individual age
 - `raw_titer`: raw titer values.}
 
-\item{cut_age}{A numeric vector indicating the breakpoints to categorize ages.
-For example, `cut_age = c(0, 18, 60, 100)` would create the following age groups:
-- [0, 18), [18, 60), [60, 100).}
+\item{cut_age}{A numeric vector of at least 2 strictly increasing breakpoints
+used to categorize ages. For example, `cut_age = c(0, 18, 60, 100)` creates
+the age groups [0, 18), [18, 60), [60, 100). `Inf` is allowed as the last
+breakpoint, e.g. `c(0, 18, 65, Inf)`, for an open-ended oldest group.}
 }
 \value{
 A data frame containing the following columns:

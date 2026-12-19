@@ -137,8 +137,9 @@ results_server <- function(id, rv, parent_session) {
         return()
       }
 
-      # Validate age_prop sum
-      if (abs(sum(params$age_prop) - 1) > 0.05) {
+      # Validate age_prop sum (same tolerance as validate_estimation_inputs(),
+      # so the app never forwards a vector the package will reject)
+      if (abs(sum(params$age_prop) - 1) > 0.01) {
         shiny::showNotification("Population proportions must sum to ~1.0.",
                                 type = "error")
         return()
@@ -156,7 +157,12 @@ results_server <- function(id, rv, parent_session) {
 
       shiny::withProgress(message = "Running analysis...", value = 0.3, {
 
-        tryCatch({
+        # withCallingHandlers: the estimation functions warn (rather than stop)
+        # about rows they exclude -- an age outside cut_age, an epi of NA. Without
+        # a handler those warnings reach only the R console and the app reports
+        # "Analysis complete!" as if nothing had been dropped.
+        analysis_warnings <- character(0)
+        withCallingHandlers(tryCatch({
           result <- switch(at,
 
             timepoint = {
@@ -164,7 +170,10 @@ results_server <- function(id, rv, parent_session) {
               if (!is.null(input$selected_time) &&
                   input$selected_time != "all" &&
                   "time" %in% names(df)) {
-                df <- df[df$time == as.numeric(input$selected_time), ]
+                # which(): `df$time == x` is NA for rows whose time is NA, and
+                # base-R `[` turns each NA into an all-NA phantom row, which then
+                # fails validation with a message about ages outside cut_age.
+                df <- df[which(df$time == as.numeric(input$selected_time)), , drop = FALSE]
               }
               ImmuPop_est_timepoint(
                 df             = df,
@@ -180,7 +189,7 @@ results_server <- function(id, rv, parent_session) {
             baseline = {
               df_bl <- df
               if ("baseline" %in% names(df)) {
-                df_bl <- df[df$baseline == "yes", ]
+                df_bl <- df[which(df$baseline == "yes"), , drop = FALSE]
               }
               ImmuPop_est_baseline(
                 df_baseline    = df_bl,
@@ -208,11 +217,22 @@ results_server <- function(id, rv, parent_session) {
 
           shiny::setProgress(1)
           rv$result <- result
-          shiny::showNotification("Analysis complete!", type = "message")
+          if (length(analysis_warnings) > 0) {
+            shiny::showNotification(
+              paste0("Analysis complete, but some rows were excluded: ",
+                     paste(unique(analysis_warnings), collapse = " ")),
+              type = "warning", duration = 15
+            )
+          } else {
+            shiny::showNotification("Analysis complete!", type = "message")
+          }
 
         }, error = function(e) {
           shiny::showNotification(paste("Analysis error:", e$message),
                                   type = "error", duration = 10)
+        }), warning = function(w) {
+          analysis_warnings <<- c(analysis_warnings, conditionMessage(w))
+          invokeRestart("muffleWarning")
         })
       })
     })
@@ -240,7 +260,7 @@ results_server <- function(id, rv, parent_session) {
           !is.null(input$selected_time) &&
           input$selected_time != "all" &&
           "time" %in% names(df)) {
-        df <- df[df$time == as.numeric(input$selected_time), ]
+        df <- df[which(df$time == as.numeric(input$selected_time)), , drop = FALSE]
       }
       plot_titer_dist(df)
     })
@@ -253,7 +273,7 @@ results_server <- function(id, rv, parent_session) {
           !is.null(input$selected_time) &&
           input$selected_time != "all" &&
           "time" %in% names(df)) {
-        df <- df[df$time == as.numeric(input$selected_time), ]
+        df <- df[which(df$time == as.numeric(input$selected_time)), , drop = FALSE]
       }
       plot_titer_jitter(df, seed = 42)
     })

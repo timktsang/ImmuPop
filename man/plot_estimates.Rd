@@ -4,8 +4,15 @@
 \alias{plot_estimates}
 \title{Plot immunity estimates}
 \usage{
-plot_estimates(result, file = NULL, width = 10,
-  height = NULL, cex = 0.85, col = NULL, ...)
+plot_estimates(
+  result,
+  file = NULL,
+  width = 10,
+  height = NULL,
+  cex = 0.85,
+  col = NULL,
+  ...
+)
 }
 \arguments{
 \item{result}{Data frame returned by \code{\link{ImmuPop_est_timepoint}},
@@ -39,7 +46,8 @@ Invisible \code{NULL}. Called for its side effect of producing plots.
 Visualizes estimates returned by any of the three estimation functions
 (\code{\link{ImmuPop_est_timepoint}}, \code{\link{ImmuPop_est_baseline}},
 \code{\link{ImmuPop_est_timeseries}}).
-
+}
+\details{
 The function auto-detects the input type:
 \itemize{
   \item \strong{Timepoint / baseline} (no \code{time} column, or few groups):
@@ -60,8 +68,8 @@ df   <- generate_data(ImmuPop_raw_data, cut_age = c(0, 18, 100))
 data_t <- df[df$time == 2, ]
 result <- ImmuPop_est_timepoint(
   df             = data_t,
-  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+  protect_a      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 100, seed = 42
@@ -72,8 +80,8 @@ plot_estimates(result)
 df_bl <- df[df$baseline == "yes", ]
 result_bl <- ImmuPop_est_baseline(
   df_baseline    = df_bl,
-  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+  protect_a      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 50, seed = 42

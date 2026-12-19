@@ -12,7 +12,7 @@ such as \code{port} or \code{host}.}
 }
 \value{
 This function does not return a value; it launches a Shiny
-application that runs until the browser window is closed.
+  application that runs until the browser window is closed.
 }
 \description{
 Opens an interactive Shiny web application for estimating population

@@ -17,7 +17,7 @@ by any of the three estimation functions.}
 }
 \value{
 Invisible character matrix. The table is printed to the console
-as a side effect.
+  as a side effect.
 }
 \description{
 Produces a formatted character table suitable for inclusion in manuscripts.
@@ -31,8 +31,8 @@ data("ImmuPop_raw_data")
 df <- generate_data(ImmuPop_raw_data, cut_age = c(0, 18, 100))
 data_t <- df[df$time == 2, ]
 result <- ImmuPop_est_timepoint(data_t,
-  protect_c = c(0, 0.2, 0.3, 0.4, 0.5),
-  protect_a = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_c = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+  protect_a = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
   age_prop = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num = 100, seed = 42)

@@ -15,11 +15,11 @@
 }
 \value{
 A data frame with columns \code{Estimator}, \code{Estimate},
-\code{CI_lower}, \code{CI_upper}, and \code{Formatted} (a character
-column with \code{"estimate (lower, upper)"}).
-For grouped results, additional columns \code{Epidemic} or \code{Time}.
+  \code{CI_lower}, \code{CI_upper}, and \code{Formatted} (a character
+  column with \code{"estimate (lower, upper)"}).
+  For grouped results, additional columns \code{Epidemic} or \code{Time}.
 }
 \description{
 Returns a summary data frame with human-readable labels, formatted for
-console display.
+console display. The returned object prints as a clean table.
 }

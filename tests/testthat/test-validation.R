@@ -99,7 +99,8 @@ test_that("validation errors on age group count mismatch", {
 
 test_that("validation passes with valid inputs", {
   df <- data.frame(agegp1 = factor("[0,100)"), raw_titer = 10, titer_level = 2)
+  # One protection value per titer level, up to the highest level in the data.
   expect_true(
-    validate_estimation_inputs(df, c(0.5), c(0.5), c(1), matrix(1), 100)
+    validate_estimation_inputs(df, c(0, 0.5), c(0, 0.5), c(1), matrix(1), 100)
   )
 })

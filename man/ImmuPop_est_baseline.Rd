@@ -11,14 +11,15 @@ ImmuPop_est_baseline(
   age_prop,
   contact_matrix,
   sim_num = 500,
-  seed = NULL
+  seed = NULL,
+  child_groups = 1L
 )
 }
 \arguments{
-\item{df_baseline}{A data frame containing baseline (pre-epidemic) serology data,
-filtered to rows where \code{baseline == "yes"}. Must have been processed by
-\code{\link{generate_data}} first. Must contain an \code{epi} column identifying
-each epidemic group.}
+\item{df_baseline}{A data frame containing baseline (pre-epidemic) serology
+data, filtered to rows where \code{baseline == "yes"}. Must have been
+processed by \code{\link{generate_data}} first. Must contain an
+\code{epi} column identifying each epidemic group.}
 
 \item{protect_c}{Numeric vector indicating the protection effect for children.}
 
@@ -31,6 +32,14 @@ each epidemic group.}
 \item{sim_num}{The number of bootstrap simulations to run (default = 500).}
 
 \item{seed}{Optional integer seed for reproducibility (default = NULL).}
+
+\item{child_groups}{Integer vector of age-group positions that receive
+\code{protect_c}; every other group receives \code{protect_a}. Age groups
+are numbered in the order of the levels of \code{agegp1}, i.e. the order of
+\code{cut_age}. Defaults to \code{1L}, the youngest group, which is what
+earlier versions assumed. Set it explicitly when \code{cut_age} splits
+children across more than one group, e.g. \code{child_groups = 1:2} for
+\code{cut_age = c(0, 5, 18, 65, 100)}.}
 }
 \value{
 A data frame with four rows per epidemic group (one per estimator).
@@ -40,8 +49,9 @@ A data frame with four rows per epidemic group (one per estimator).
 }
 \description{
 Runs \code{\link{ImmuPop_est_timepoint}} separately for each epidemic group
-(\code{epi}) in the baseline data and combines the results. Use this to compare
-pre-season immunity across multiple epidemics before analysing transmission.
+(\code{epi}) in the baseline data and combines the results. Use this to
+compare pre-season immunity across multiple epidemics before analysing
+transmission.
 }
 \examples{
 \donttest{
@@ -51,8 +61,8 @@ df_bl <- df[df$baseline == "yes", ]
 
 result <- ImmuPop_est_baseline(
   df_baseline    = df_bl,
-  protect_c      = c(0, 0.2, 0.3, 0.4, 0.5),
-  protect_a      = c(0, 0.2, 0.3, 0.4, 0.5),
+  protect_c      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
+  protect_a      = c(0, 0.2, 0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75),
   age_prop       = c(0.2, 0.8),
   contact_matrix = matrix(c(22, 16, 28, 120), nrow = 2, byrow = TRUE),
   sim_num        = 100, seed = 42
